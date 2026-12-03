@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <style>
+    body { width: 280px; font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; padding: 14px; margin: 0; }
+    h3 { margin: 0 0 6px; font-size: 1rem; color: #38bdf8; }
+    p { margin: 0 0 10px; font-size: 0.8rem; color: #94a3b8; }
+    input { width: 100%; box-sizing: border-box; padding: 8px; border-radius: 6px; border: 1px solid #334155; background: #1e293b; color: #fff; margin-bottom: 8px; }
+    button { width: 100%; padding: 8px; border-radius: 6px; border: none; background: #38bdf8; color: #0f172a; font-weight: 600; cursor: pointer; margin-bottom: 6px; }
+    button.sec { background: #1e293b; color: #f8fafc; border: 1px solid #334155; }
+    .tlds { font-size: 0.78rem; color: #22c55e; margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <h3>My Domain Server</h3>
+  <p>Type any custom domain like <code>tamim.1280</code> directly in Chrome.</p>
+  <input type="text" id="domInput" placeholder="e.g. tamim.1280" />
+  <button id="goBtn">Open Domain</button>
+  <button id="portalBtn" class="sec">Open Domain Portal</button>
+  <div class="tlds" id="tldList">Active TLDs: .1280</div>
+  <script src="popup.js"></script>
+</body>
+</html>

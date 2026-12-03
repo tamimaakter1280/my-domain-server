@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "My Domain Server (.1280 Resolver)",
+  "version": "1.0.0",
+  "description": "Open custom TLD domains like tamim.1280 directly in Chrome without ICANN.",
+  "permissions": [
+    "webNavigation",
+    "tabs",
+    "storage"
+  ],
+  "host_permissions": [
+    "https://my-domain-server.tamim1280.workers.dev/*",
+    "https://*.google.com/*",
+    "http://*/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "My Domain Server (.1280)"
+  }
+}
