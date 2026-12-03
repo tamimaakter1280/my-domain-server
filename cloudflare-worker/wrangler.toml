@@ -1,0 +1,7 @@
+name = "my-domain-server"
+main = "worker.js"
+compatibility_date = "2025-01-01"
+
+[[r2_buckets]]
+binding = "REGISTRY_BUCKET"
+bucket_name = "domain-server"
