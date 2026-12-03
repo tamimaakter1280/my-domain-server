@@ -342,7 +342,11 @@ function renderPortalHtml(origin) {
           </div>
           <div class="form-row">
             <input type="text" id="domOwner" placeholder="Owner name" />
+            <input type="url" id="domRedirect" placeholder="Redirect URL (optional)" />
             <button type="submit">Register Domain</button>
+          </div>
+          <div class="form-row">
+            <input type="text" id="domHtml" placeholder="Custom HTML (optional, e.g. <h1>Hello</h1>)" />
           </div>
         </form>
         <div id="domMsg" class="msg"></div>
@@ -395,7 +399,7 @@ function renderPortalHtml(origin) {
       }).join('');
       document.getElementById('domainTable').innerHTML = domData.domains.map((d) => {
         const recs = d.records.map((r) => '<code>' + r.type + ' → ' + r.value + '</code>').join(' ');
-        return '<tr><td><strong>' + d.domain + '</strong></td><td>' + d.owner + '</td><td>' + recs + '</td><td><a href="/site/' + encodeURIComponent(d.domain) + '">Open Site</a></td><td><button class="danger" onclick="removeDomain(\\'' + d.domain + '\\')">Delete</button></td></tr>';
+        return '<tr><td><strong>' + d.domain + '</strong></td><td>' + d.owner + '</td><td>' + recs + '</td><td><a href="/' + encodeURIComponent(d.domain) + '">Open Site</a></td><td><button class="danger" onclick="removeDomain(\\'' + d.domain + '\\')">Delete</button></td></tr>';
       }).join('');
     }
     async function toggleTld(name, enabled) {
@@ -426,7 +430,9 @@ function renderPortalHtml(origin) {
         const type = document.getElementById('recType').value;
         const value = document.getElementById('recValue').value.trim();
         const owner = document.getElementById('domOwner').value.trim();
-        await api('/api/domains', { method: 'POST', body: JSON.stringify({ domain, owner, records: [{ type, value, ttl: 60 }] }) });
+        const redirectUrl = document.getElementById('domRedirect').value.trim();
+        const siteHtml = document.getElementById('domHtml').value.trim();
+        await api('/api/domains', { method: 'POST', body: JSON.stringify({ domain, owner, redirectUrl, siteHtml, records: [{ type, value, ttl: 60 }] }) });
         showMsg('domMsg', 'Registered ' + domain);
         e.target.reset(); loadAll();
       } catch (err) { showMsg('domMsg', err.message, true); }
@@ -557,6 +563,8 @@ export default {
           owner: body.owner || 'anonymous',
           createdAt: new Date().toISOString(),
           records: body.records || [{ type: 'A', value: '127.0.0.1', ttl: 60 }],
+          redirectUrl: body.redirectUrl ? String(body.redirectUrl).trim() : '',
+          siteHtml: body.siteHtml ? String(body.siteHtml) : '',
         };
         await saveRegistry(env, reg);
         return jsonResp({ domain: { domain, ...reg.domains[domain] } }, 201);
@@ -591,6 +599,24 @@ export default {
 
       if (pathname === '/' || pathname === '/index.html') {
         return new Response(renderPortalHtml(url.origin), { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+      }
+
+      // Clean rewrite: /<domain> (e.g. /tamim.1280) without needing /site/
+      const cleanPathDomain = normalizeDomain(decodeURIComponent(pathname.slice(1)));
+      if (cleanPathDomain.includes('.') && !cleanPathDomain.includes('/')) {
+        const reg = await loadRegistry(env);
+        const info = reg.domains[cleanPathDomain];
+        if (info) {
+          if (info.redirectUrl) {
+            return Response.redirect(info.redirectUrl, 302);
+          }
+          if (info.siteHtml) {
+            return new Response(info.siteHtml, { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+          }
+          return new Response(renderSiteHtml(cleanPathDomain, info), {
+            headers: { 'Content-Type': 'text/html; charset=utf-8' },
+          });
+        }
       }
 
       return new Response('Not Found', { status: 404 });
