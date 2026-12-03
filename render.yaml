@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: my-domain-server
+    runtime: node
+    plan: free
+    buildCommand: "echo No build dependencies needed"
+    startCommand: "node src/index.js"
+    healthCheckPath: /health
+    envVars:
+      - key: ENABLE_UDP_DNS
+        value: "false"
+      - key: UPSTREAM_DNS
+        value: "1.1.1.1"
+      - key: R2_ACCOUNT_ID
+        sync: false
+      - key: R2_ACCESS_KEY_ID
+        sync: false
+      - key: R2_SECRET_ACCESS_KEY
+        sync: false
+      - key: R2_BUCKET
+        sync: false
+      - key: R2_OBJECT_KEY
+        value: "registry.json"

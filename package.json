@@ -1,0 +1,10 @@
+{
+  "name": "my-domain-server",
+  "version": "1.0.0",
+  "description": "Self-hosted custom TLD DNS server & domain registrar portal",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "tlds": [
+    {
+      "name": "1280",
+      "description": "Primary custom TLD (.1280)",
+      "enabled": true,
+      "createdAt": "2026-12-03T13:21:57.207Z"
+    }
+  ],
+  "domains": {
+    "google.1280": {
+      "owner": "admin",
+      "createdAt": "2026-12-03T13:21:57.207Z",
+      "records": [
+        {
+          "type": "A",
+          "value": "127.0.0.1",
+          "ttl": 60
+        },
+        {
+          "type": "TXT",
+          "value": "Hosted on My Domain Server (.1280)",
+          "ttl": 60
+        }
+      ]
+    }
+  }
+}
