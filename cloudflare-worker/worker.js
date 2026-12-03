@@ -315,6 +315,9 @@ function renderInstallPage(origin) {
 
   <script>
     const dohUrl = ${JSON.stringify(dohUrl)};
+    const params = new URLSearchParams(window.location.search);
+    const targetDomain = (params.get('site') || 'tamim.1280').trim().toLowerCase();
+    const targetSiteUrl = '/' + encodeURIComponent(targetDomain);
     const ua = navigator.userAgent || '';
     const isApple = /iPhone|iPad|iPod|Macintosh/i.test(ua);
     const isAndroid = /Android/i.test(ua);
@@ -324,27 +327,39 @@ function renderInstallPage(origin) {
     const copyBtn = document.getElementById('copyBtn');
     const guide = document.getElementById('guideBox');
 
+    function redirectToTarget() {
+      setTimeout(() => { window.location.href = targetSiteUrl; }, 1200);
+    }
+
     if (isApple) {
       badge.textContent = 'iPhone / iPad / Mac Detected';
-      installBtn.textContent = 'Install Profile (.mobileconfig)';
-      installBtn.onclick = () => { window.location.href = '/install/1280.mobileconfig'; };
-      guide.innerHTML = '<ol><li>Tap <strong>Install Profile</strong> and allow download.</li><li>Open <strong>Settings → Profile Downloaded → Install</strong>.</li><li>Done! Now open <code>http://tamim.1280/</code>.</li></ol>';
+      installBtn.textContent = 'Install & Open ' + targetDomain;
+      installBtn.onclick = () => {
+        const a = document.createElement('a');
+        a.href = '/install/1280.mobileconfig';
+        a.download = '1280-dns.mobileconfig';
+        a.click();
+        redirectToTarget();
+      };
+      guide.innerHTML = '<ol><li>Tap <strong>Install</strong> to download the Apple DNS profile.</li><li>Allow in <strong>Settings → Profile Downloaded → Install</strong>.</li><li>Redirecting you to <strong>' + targetDomain + '</strong>...</li></ol>';
     } else if (isAndroid) {
       badge.textContent = 'Android Mobile Detected';
-      installBtn.textContent = 'Install & Copy DNS Link';
+      installBtn.textContent = 'Install & Open ' + targetDomain;
       installBtn.onclick = async () => {
-        await navigator.clipboard.writeText(dohUrl);
-        installBtn.textContent = 'Copied! Now paste in Chrome Secure DNS';
+        try { await navigator.clipboard.writeText(dohUrl); } catch {}
+        installBtn.textContent = 'Opening ' + targetDomain + '...';
+        redirectToTarget();
       };
-      guide.innerHTML = '<ol><li>Tap <strong>Install &amp; Copy DNS Link</strong> above.</li><li>Open Chrome <strong>Settings → Privacy &amp; Security → Use secure DNS → Custom</strong>.</li><li>Paste <code>' + dohUrl + '</code> and open <code>http://tamim.1280/</code>.</li></ol>';
+      guide.innerHTML = '<ol><li>DNS link auto-copied! Redirecting to <strong>' + targetDomain + '</strong>...</li><li>For direct address-bar access: Chrome <strong>Settings → Secure DNS → Custom</strong> → paste.</li></ol>';
     } else {
       badge.textContent = 'PC / Desktop Browser Detected';
-      installBtn.textContent = 'Install (Copy Secure DNS Link)';
+      installBtn.textContent = 'Install & Open ' + targetDomain;
       installBtn.onclick = async () => {
-        await navigator.clipboard.writeText(dohUrl);
-        installBtn.textContent = 'Copied! Paste in Browser Secure DNS';
+        try { await navigator.clipboard.writeText(dohUrl); } catch {}
+        installBtn.textContent = 'Opening ' + targetDomain + '...';
+        redirectToTarget();
       };
-      guide.innerHTML = '<ol><li>Click <strong>Install</strong> above to copy the DNS link.</li><li>In Chrome/Edge, open <code>chrome://settings/security</code> → <strong>Use secure DNS → With Custom</strong>.</li><li>Paste <code>' + dohUrl + '</code> and visit <code>http://tamim.1280/</code>.</li></ol>';
+      guide.innerHTML = '<ol><li>DNS link auto-copied! Redirecting to <strong>' + targetDomain + '</strong>...</li><li>For direct address-bar access: open <code>chrome://settings/security</code> → <strong>Use secure DNS → With Custom</strong> → paste.</li></ol>';
     }
 
     copyBtn.onclick = async () => {
