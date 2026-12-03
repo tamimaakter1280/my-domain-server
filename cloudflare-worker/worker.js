@@ -226,6 +226,136 @@ function jsonResp(data, status = 200) {
   });
 }
 
+function renderMobileConfig(origin) {
+  const host = new URL(origin).host;
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>PayloadContent</key>
+  <array>
+    <dict>
+      <key>DNSSettings</key>
+      <dict>
+        <key>DNSProtocol</key>
+        <string>HTTPS</string>
+        <key>ServerURL</key>
+        <string>${origin}/dns-query</string>
+      </dict>
+      <key>PayloadDescription</key>
+      <string>Enables .1280 custom domains via ${host}</string>
+      <key>PayloadDisplayName</key>
+      <string>.1280 Custom DNS</string>
+      <key>PayloadIdentifier</key>
+      <string>dev.workers.tamim1280.dns</string>
+      <key>PayloadType</key>
+      <string>com.apple.dnsSettings.managed</string>
+      <key>PayloadUUID</key>
+      <string>9a6c3b20-1280-4e11-9000-000000001280</string>
+      <key>PayloadVersion</key>
+      <integer>1</integer>
+    </dict>
+  </array>
+  <key>PayloadDescription</key>
+  <string>Install .1280 Custom Domain DNS Resolver</string>
+  <key>PayloadDisplayName</key>
+  <string>1280 Custom Domains</string>
+  <key>PayloadIdentifier</key>
+  <string>dev.workers.tamim1280.profile</string>
+  <key>PayloadType</key>
+  <string>Configuration</string>
+  <key>PayloadUUID</key>
+  <string>9a6c3b20-1280-4e11-9000-000000000001</string>
+  <key>PayloadVersion</key>
+  <integer>1</integer>
+</dict>
+</plist>`;
+}
+
+function renderInstallPage(origin) {
+  const dohUrl = `${origin}/dns-query`;
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Workpage — Install .1280 Custom Domains</title>
+  <style>
+    :root { --bg:#0f172a; --card:#1e293b; --border:#334155; --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; --green:#22c55e; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); min-height:100vh; display:grid; place-items:center; padding:20px; }
+    .box { max-width:480px; width:100%; background:var(--card); border:1px solid var(--border); border-radius:16px; padding:28px; text-align:center; box-shadow:0 20px 50px rgba(0,0,0,0.4); }
+    .pill { display:inline-block; padding:4px 12px; border-radius:999px; background:rgba(34,197,94,0.15); color:var(--green); font-size:0.78rem; font-weight:600; margin-bottom:12px; }
+    h1 { font-size:1.7rem; margin-bottom:8px; }
+    p { color:var(--muted); font-size:0.92rem; line-height:1.5; margin-bottom:20px; }
+    .btn { display:block; width:100%; padding:14px; border-radius:10px; border:none; background:var(--accent); color:#0f172a; font-size:1rem; font-weight:700; cursor:pointer; text-decoration:none; margin-bottom:10px; }
+    .btn.sec { background:#0f172a; color:var(--text); border:1px solid var(--border); font-size:0.9rem; font-weight:600; }
+    .steps { text-align:left; background:#0f172a; border-radius:10px; padding:14px; margin-top:14px; font-size:0.85rem; color:var(--muted); }
+    .steps li { margin-left:18px; margin-bottom:6px; }
+    code { color:var(--accent); word-break:break-all; }
+    .footer { margin-top:16px; font-size:0.82rem; color:var(--muted); }
+    .footer a { color:var(--accent); text-decoration:none; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <div class="pill" id="deviceBadge">Detecting device...</div>
+    <h1>Install .1280 DNS</h1>
+    <p>One-step setup to open custom domains like <strong>tamim.1280</strong> and <strong>google.1280</strong> directly on your device.</p>
+
+    <button class="btn" id="installBtn">Install Now</button>
+    <button class="btn sec" id="copyBtn">Copy DNS Link (DoH)</button>
+
+    <div class="steps" id="guideBox"></div>
+
+    <div class="footer">
+      <a href="/portal">Manage Domains (Admin Portal)</a> &middot; <a href="/tamim.1280">Preview tamim.1280</a>
+    </div>
+  </div>
+
+  <script>
+    const dohUrl = ${JSON.stringify(dohUrl)};
+    const ua = navigator.userAgent || '';
+    const isApple = /iPhone|iPad|iPod|Macintosh/i.test(ua);
+    const isAndroid = /Android/i.test(ua);
+
+    const badge = document.getElementById('deviceBadge');
+    const installBtn = document.getElementById('installBtn');
+    const copyBtn = document.getElementById('copyBtn');
+    const guide = document.getElementById('guideBox');
+
+    if (isApple) {
+      badge.textContent = 'iPhone / iPad / Mac Detected';
+      installBtn.textContent = 'Install Profile (.mobileconfig)';
+      installBtn.onclick = () => { window.location.href = '/install/1280.mobileconfig'; };
+      guide.innerHTML = '<ol><li>Tap <strong>Install Profile</strong> and allow download.</li><li>Open <strong>Settings → Profile Downloaded → Install</strong>.</li><li>Done! Now open <code>http://tamim.1280/</code>.</li></ol>';
+    } else if (isAndroid) {
+      badge.textContent = 'Android Mobile Detected';
+      installBtn.textContent = 'Install & Copy DNS Link';
+      installBtn.onclick = async () => {
+        await navigator.clipboard.writeText(dohUrl);
+        installBtn.textContent = 'Copied! Now paste in Chrome Secure DNS';
+      };
+      guide.innerHTML = '<ol><li>Tap <strong>Install &amp; Copy DNS Link</strong> above.</li><li>Open Chrome <strong>Settings → Privacy &amp; Security → Use secure DNS → Custom</strong>.</li><li>Paste <code>' + dohUrl + '</code> and open <code>http://tamim.1280/</code>.</li></ol>';
+    } else {
+      badge.textContent = 'PC / Desktop Browser Detected';
+      installBtn.textContent = 'Install (Copy Secure DNS Link)';
+      installBtn.onclick = async () => {
+        await navigator.clipboard.writeText(dohUrl);
+        installBtn.textContent = 'Copied! Paste in Browser Secure DNS';
+      };
+      guide.innerHTML = '<ol><li>Click <strong>Install</strong> above to copy the DNS link.</li><li>In Chrome/Edge, open <code>chrome://settings/security</code> → <strong>Use secure DNS → With Custom</strong>.</li><li>Paste <code>' + dohUrl + '</code> and visit <code>http://tamim.1280/</code>.</li></ol>';
+    }
+
+    copyBtn.onclick = async () => {
+      await navigator.clipboard.writeText(dohUrl);
+      copyBtn.textContent = 'Copied: ' + dohUrl;
+    };
+  </script>
+</body>
+</html>`;
+}
+
 function renderSiteHtml(domain, info) {
   const txt = info.records.find((r) => r.type === 'TXT')?.value || `Hosted on Custom TLD Server`;
   const aRec = info.records.find((r) => r.type === 'A')?.value || 'Edge Worker';
@@ -597,7 +727,20 @@ export default {
         return new Response(renderSiteHtml(domain, info), { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
       }
 
+      if (pathname === '/install/1280.mobileconfig') {
+        return new Response(renderMobileConfig(url.origin), {
+          headers: {
+            'Content-Type': 'application/x-apple-aspen-config',
+            'Content-Disposition': 'attachment; filename="1280-dns.mobileconfig"',
+          },
+        });
+      }
+
       if (pathname === '/' || pathname === '/index.html') {
+        return new Response(renderInstallPage(url.origin), { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+      }
+
+      if (pathname === '/portal') {
         return new Response(renderPortalHtml(url.origin), { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
       }
 
